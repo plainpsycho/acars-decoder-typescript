@@ -63,6 +63,8 @@ export * from './Label_44_ON';
 export * from './Label_44_POS';
 export * from './Label_44_Bizjet';
 export * from './Label_44_Slash';
+export * from './Label_44_TOC';
+export * from './Label_44_OUT';
 export * from './Label_4A';
 export * from './Label_4A_01';
 export * from './Label_4A_DIS';

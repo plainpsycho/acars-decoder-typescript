@@ -3,6 +3,7 @@ import { DecoderPlugin } from '../DecoderPlugin';
 import { DecodeResult, Message, Options } from '../DecoderPluginInterface';
 import { CoordinateUtils } from '../utils/coordinate_utils';
 import { ResultFormatter } from '../utils/result_formatter';
+import { label44Field } from './Label_44_Base';
 
 // General Aviation Position Report
 export class Label_44_POS extends DecoderPlugin {
@@ -58,21 +59,16 @@ export class Label_44_POS extends DecoderPlugin {
         DateTimeUtils.convertHHMMSSToTod(results.groups.eta_time + '00'),
       );
 
-      // Fields may be padded with spaces; asterisks mean not available.
-      const known = (s: string) => {
-        const t = s.trim();
-        return /^\*+$/.test(t) || t === '' ? undefined : t;
-      };
-      const fuel = known(results.groups.fuel_in_tons);
+      const fuel = label44Field(results.groups.fuel_in_tons);
       if (fuel !== undefined) {
         decodeResult.raw.fuel_in_tons = Number(fuel);
       }
 
-      const departure = known(results.groups.departure_icao);
+      const departure = label44Field(results.groups.departure_icao);
       if (departure !== undefined) {
         ResultFormatter.departureAirport(decodeResult, departure);
       }
-      const arrival = known(results.groups.arrival_icao);
+      const arrival = label44Field(results.groups.arrival_icao);
       if (arrival !== undefined) {
         ResultFormatter.arrivalAirport(decodeResult, arrival);
       }

@@ -9,8 +9,15 @@ All notable changes to this project will be documented in this file.
 - `Label_44_Bizjet` (new): label 44 reports from business aircraft written with the `BIZJET`
   table set. The first two characters are the key (`01`-`09`); the rest is decoded with that
   table and read again by the `Label_44_*` plugins (`08,suL}...` → `POS03,N28348W081258,...`,
-  read by `Label_44_POS`). Events with no plugin yet (`TOC`, `OUT`, `SUM`) are shown as text.
-  The key is in `raw.table_key`.
+  read by `Label_44_POS`). Events with no plugin yet (`SUM`) are shown as text. The key is in
+  `raw.table_key`.
+
+- `Label_44_TOC` (new): top of climb reports, in the ETA report's layout
+  (`TOC03,N44560E010002,280,LIML,LIRA,1212,1055,1128,005.9`: position, altitude, airports, date,
+  time, ETA, fuel).
+
+- `Label_44_OUT` (new): out gate reports (`OUT03,N32585W096501,KADS,KOPF,1212,1107,013.1`), with
+  an ETA before the fuel when there are eight fields.
 
 - `Label_H1_MIAM` (new): MIAM single transfers sent on H1 in base 41 instead of ascii85
   (`TBB0...`, `TAB0...`, `T-B0...`, `T.B0...`), alone or behind a `#T1B` or `#T2B` sublabel.
@@ -57,8 +64,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- `Label_44_POS` trims space-padded fields and leaves out any departure, arrival or fuel sent as
-  asterisks (`*`, `*****`), instead of only fuel sent as `***` or `****`.
+- `Label_44_POS`, `Label_44_ETA` and the `Label_44_Base` reports (ON, OFF, IN) trim space-padded
+  fields and leave out any departure, arrival or fuel sent as not available (`*`, `*****`,
+  `----`, `---.-`), instead of only fuel sent as `***` or `****` on POS.
 
 ### Fixed
 

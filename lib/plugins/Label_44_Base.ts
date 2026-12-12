@@ -4,6 +4,15 @@ import { CoordinateUtils } from '../utils/coordinate_utils';
 import { ResultFormatter } from '../utils/result_formatter';
 
 /**
+ * A label 44 field, trimmed of the spaces it is padded with, or undefined when it is empty or
+ * sent as not available (`****`, `----`, `---.-`).
+ */
+export function label44Field(value: string | undefined): string | undefined {
+  const t = value?.trim();
+  return t === undefined || /^[*.-]*$/.test(t) ? undefined : t;
+}
+
+/**
  * Base class for Label 44 event-style decoders (ON, OFF, IN).
  *
  * These all share the same CSV structure:
@@ -47,8 +56,14 @@ export abstract class Label_44_Base extends DecoderPlugin {
       result,
       CoordinateUtils.decodeStringCoordinatesDecimalMinutes(data[1]),
     );
-    ResultFormatter.departureAirport(result, data[2]);
-    ResultFormatter.arrivalAirport(result, data[3]);
+    const departure = label44Field(data[2]);
+    if (departure !== undefined) {
+      ResultFormatter.departureAirport(result, departure);
+    }
+    const arrival = label44Field(data[3]);
+    if (arrival !== undefined) {
+      ResultFormatter.arrivalAirport(result, arrival);
+    }
     ResultFormatter.month(result, Number(data[4].substring(0, 2)));
     ResultFormatter.day(result, Number(data[4].substring(2, 4)));
 
@@ -64,8 +79,9 @@ export abstract class Label_44_Base extends DecoderPlugin {
    * Returns undefined if the value is not a valid number.
    */
   protected parseFuel(result: DecodeResult, value: string): void {
-    const fuel = Number(value);
-    if (!isNaN(fuel)) {
+    const known = label44Field(value);
+    const fuel = Number(known);
+    if (known !== undefined && !isNaN(fuel)) {
       ResultFormatter.remainingFuel(result, fuel);
     }
   }

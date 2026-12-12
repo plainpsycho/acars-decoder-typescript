@@ -188,27 +188,29 @@ describe('Label_44_Bizjet', () => {
     expect(r.raw.arrival_icao).toBe('KIAD');
   });
 
-  test('shows a top of climb report as text', () => {
+  test('decodes a top of climb report', () => {
     // https://app.airframes.io/messages/8422797228
+    // TOC03,N44560E010002,280,LIML,LIRA,1212,1055,1128,005.9
     const r = decode(
       "01H*#lSb_''ELl6lAlll~b~(lb\\G@\\b\\GFybA~A~bAlEEbAA~(bllEO?",
     );
-    expect(r.decoded).toBe(true);
-    expect(r.decoder.name).toBe('label-44-bizjet');
-    expect(r.decoder.decodeLevel).toBe('partial');
+    expect(r.decoder.name).toBe('label-44-bizjet-label-44-toc');
+    expect(r.decoder.decodeLevel).toBe('full');
     expect(r.formatted.description).toBe('Top of Climb Report');
     expect(r.raw.table_key).toBe(1);
-    expect(r.raw.text).toBe(
-      'TOC03,N44560E010002,280,LIML,LIRA,1212,1055,1128,005.9',
-    );
+    expect(r.raw.altitude).toBe(28000);
+    expect(r.raw.arrival_icao).toBe('LIRA');
   });
 
-  test('shows an out gate report as text', () => {
+  test('decodes an out gate report', () => {
     // https://app.airframes.io/messages/8422605058
+    // OUT03,N50547E005460,EHBK,EGGP,1212,1030,004.3
     const r = decode('08s?mL}ZqvLv`K=LLv`aLZ=f0zZ=yy,ZYeYeZYL}LZLL`[}');
-    expect(r.decoder.decodeLevel).toBe('partial');
+    expect(r.decoder.name).toBe('label-44-bizjet-label-44-out');
+    expect(r.decoder.decodeLevel).toBe('full');
     expect(r.formatted.description).toBe('Out Gate Report');
-    expect(r.raw.text).toBe('OUT03,N50547E005460,EHBK,EGGP,1212,1030,004.3');
+    expect(r.raw.departure_icao).toBe('EHBK');
+    expect(r.raw.out_time).toBe(10 * 3600 + 30 * 60);
   });
 
   test('shows another event as text', () => {

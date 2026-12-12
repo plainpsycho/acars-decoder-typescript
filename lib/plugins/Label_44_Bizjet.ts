@@ -5,13 +5,7 @@ import { ResultFormatter } from '../utils/result_formatter';
 
 // A label 44 report once its key is read: the event and its version (`POS03`, `ETA01`), then the
 // fields. ETA reports sometimes leave out the comma before the position.
-const REPORT = /^(?<event>[A-Z]{2,3})0\d(?:,|(?=[NS]\d))/;
-
-// Events no plugin reads yet: the report is shown as text.
-const DESCRIPTIONS: Record<string, string> = {
-  TOC: 'Top of Climb Report',
-  OUT: 'Out Gate Report',
-};
+const REPORT = /^[A-Z]{2,3}0\d(?:,|(?=[NS]\d))/;
 
 /**
  * Label 44 reports from business aircraft (ARINCDirect, Satcom Direct, FDF), written with the
@@ -40,8 +34,7 @@ export class Label_44_Bizjet extends DecoderPlugin {
       key,
       message.text.substring(2),
     );
-    const report = REPORT.exec(text);
-    if (unread > 0 || !report?.groups) {
+    if (unread > 0 || !REPORT.test(text)) {
       return this.failUnknown(
         this.initResult(message, 'Unknown'),
         message.text,
@@ -75,10 +68,8 @@ export class Label_44_Bizjet extends DecoderPlugin {
       return result;
     }
 
-    const result = this.initResult(
-      message,
-      DESCRIPTIONS[report.groups.event] ?? 'Unknown Report',
-    );
+    // An event no plugin reads yet (`SUM01`): the report is shown as text.
+    const result = this.initResult(message, 'Unknown Report');
     ResultFormatter.raw(
       result,
       'table_key',
